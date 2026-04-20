@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Business Analytics Q2</title>
+<meta name="description" content="A quiet, editorial project tracker. Your data stays in your browser." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=JetBrains+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     DESIGN TOKENS — editorial: paper cream, ink, rust accent
+     ============================================================ */
+  :root {
+    --paper:        #F4EFE6;
+    --paper-warm:   #EBE4D6;
+    --paper-deep:   #DFD6C3;
+    --ink:          #1A1715;
+    --ink-soft:     #3B332D;
+    --ink-muted:    #6B5F54;
+    --ink-faint:    #998C7E;
+    --accent:       #B8491E;
+    --accent-soft:  #E8C4AE;
+    --accent-tint:  rgba(184, 73, 30, 0.08);
+    --success:      #4A6B3A;
+    --success-soft: #D4DEC5;
+    --warning:      #8B5A14;
+    --warning-soft: #E8D4A6;
+    --danger:       #8B2F1C;
+    --danger-soft:  #E8C4BB;
+    --rule:         rgba(26, 23, 21, 0.12);
+    --rule-strong:  rgba(26, 23, 21, 0.22);
+    --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+    --font-sans:    'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono:    'JetBrains Mono', 'SF Mono', Menlo, monospace;
+    --shadow-soft: 0 1px 2px rgba(26, 23, 21, 0.04), 0 4px 12px rgba(26, 23, 21, 0.04);
+    --shadow-lift: 0 4px 8px rgba(26, 23, 21, 0.06), 0 12px 32px rgba(26, 23, 21, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:        #1A1614;
+      --paper-warm:   #232018;
+      --paper-deep:   #2D2921;
+      --ink:          #F0E8DC;
+      --ink-soft:     #D4C9B8;
+      --ink-muted:    #9E9082;
+      --ink-faint:    #6B6052;
+      --accent:       #E89466;
+      --accent-soft:  #6B3F1F;
+      --accent-tint:  rgba(232, 148, 102, 0.12);
+      --success:      #9FB87F;
+      --success-soft: #3D4A2C;
+      --warning:      #E0B668;
+      --warning-soft: #4A3518;
+      --danger:       #D4826E;
+      --danger-soft:  #4A2A20;
+      --rule:         rgba(240, 232, 220, 0.10);
+      --rule-strong:  rgba(240, 232, 220, 0.20);
+      --shadow-soft:  0 1px 2px rgba(0,0,0,0.3), 0 4px 12px rgba(0,0,0,0.2);
+      --shadow-lift:  0 4px 8px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.4);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper); color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(184, 73, 30, 0.015) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(74, 107, 58, 0.015) 0%, transparent 50%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  button { font-family: inherit; }
+  input, select, textarea { font-family: inherit; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 3rem 1.5rem 6rem; }
+  @media (max-width: 640px) { .container { padding: 2rem 1.25rem 4rem; } }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .stagger > * { opacity: 0; animation: fadeUp 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+  .stagger > *:nth-child(1) { animation-delay: 0.05s; }
+  .stagger > *:nth-child(2) { animation-delay: 0.15s; }
+  .stagger > *:nth-child(3) { animation-delay: 0.25s; }
+  .stagger > *:nth-child(4) { animation-delay: 0.35s; }
+  .stagger > *:nth-child(5) { animation-delay: 0.45s; }
+  .stagger > *:nth-child(6) { animation-delay: 0.55s; }
+
+  /* MASTHEAD */
+  .masthead {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    padding-bottom: 1.5rem; margin-bottom: 2.5rem;
+    border-bottom: 0.5px solid var(--rule-strong);
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .masthead-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 7vw, 4rem);
+    font-weight: 300; letter-spacing: -0.025em; line-height: 0.95;
+    margin: 0; color: var(--ink);
+  }
+  .masthead-title em { font-style: italic; font-weight: 300; color: var(--accent); }
+  .masthead-meta {
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-muted); margin: 8px 0 0;
+  }
+  .masthead-actions {
+    display: flex; gap: 2px; align-items: center;
+    background: var(--paper-warm); padding: 4px; border-radius: 999px;
+    border: 0.5px solid var(--rule);
+  }
+
+  /* BUTTONS */
+  button {
+    font-size: 13px; background: transparent; color: var(--ink-soft);
+    border: none; padding: 8px 16px; border-radius: 999px;
+    cursor: pointer; font-weight: 500;
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  button:hover { background: var(--paper); color: var(--ink); }
+  button:active { transform: scale(0.97); }
+  button.primary { background: var(--ink); color: var(--paper); }
+  button.primary:hover { background: var(--accent); color: var(--paper); }
+  button.ghost { padding: 4px 10px; color: var(--ink-muted); font-size: 12px; font-weight: 400; }
+  button.ghost:hover { color: var(--accent); background: transparent; }
+  button.icon {
+    padding: 4px 8px; color: var(--ink-faint);
+    background: transparent; font-size: 16px; line-height: 1;
+    transition: color 0.15s, transform 0.15s;
+  }
+  button.icon:hover { color: var(--accent); transform: scale(1.15); }
+  button.danger { color: var(--danger); }
+  button.danger:hover { background: var(--danger-soft); color: var(--danger); }
+
+  /* LEAD */
+  .lead {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2.5vw, 1.625rem);
+    font-weight: 300; line-height: 1.45;
+    color: var(--ink-soft); margin: 0 0 3rem;
+    max-width: 42em; letter-spacing: -0.01em;
+  }
+  .lead .highlight { font-style: italic; color: var(--accent); white-space: nowrap; }
+  .lead .figure {
+    font-family: var(--font-mono); font-style: normal;
+    font-size: 0.85em; font-weight: 500; color: var(--ink);
+    background: var(--accent-tint); padding: 1px 10px;
+    border-radius: 4px; margin: 0 2px; white-space: nowrap;
+  }
+
+  /* SECTION HEAD */
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: 4rem 0 1.5rem; padding-bottom: 0.75rem;
+    border-bottom: 0.5px solid var(--rule);
+  }
+  .section-head:first-of-type { margin-top: 2rem; }
+  .section-head h2 {
+    font-family: var(--font-display); font-weight: 400; font-size: 1.75rem;
+    letter-spacing: -0.015em; margin: 0; color: var(--ink);
+  }
+  .section-head h2 em { font-style: italic; font-weight: 300; color: var(--ink-muted); }
+  .section-counter {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted);
+  }
+
+  /* TIMELINE */
+  .timeline-stage {
+    background: var(--paper-warm); border-radius: 4px;
+    padding: 2.5rem 1.5rem 1.5rem; overflow-x: auto;
+    border: 0.5px solid var(--rule); position: relative;
+  }
+  .timeline-stage svg { width: 100%; min-width: 680px; display: block; height: auto; }
+  .timeline-empty {
+    text-align: center; padding: 3rem 1rem; color: var(--ink-muted);
+    font-family: var(--font-display); font-style: italic; font-size: 1.1rem;
+  }
+
+  /* PROJECT CARD */
+  .proj {
+    position: relative; background: var(--paper-warm);
+    border: 0.5px solid var(--rule); border-radius: 4px;
+    padding: 1.75rem 2rem 1.5rem; margin-bottom: 1rem;
+    transition: box-shadow 0.3s, transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+    overflow: hidden;
+  }
+  .proj::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px; background: var(--proj-color, var(--accent));
+    transition: width 0.3s;
+  }
+  .proj:hover::before { width: 6px; }
+  .proj:hover { box-shadow: var(--shadow-soft); }
+  .proj.collapsed .proj-body { display: none; }
+
+  .proj-head {
+    display: grid; grid-template-columns: 1fr auto; gap: 1.5rem;
+    align-items: start; cursor: pointer;
+  }
+  .proj-head-main { min-width: 0; }
+  .proj-title-row {
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  .proj-title {
+    font-family: var(--font-display); font-size: 1.45rem;
+    font-weight: 400; line-height: 1.2; letter-spacing: -0.015em;
+    margin: 0; color: var(--ink);
+  }
+  .proj-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--proj-color, var(--accent));
+    flex-shrink: 0; align-self: center;
+  }
+  .proj-subtitle {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-muted); margin: 6px 0 0; display: block;
+  }
+  .proj-progress { margin-top: 1rem; display: flex; align-items: center; gap: 12px; }
+  .progress-bar {
+    flex: 1; height: 2px; background: var(--rule);
+    border-radius: 999px; overflow: hidden; position: relative;
+  }
+  .progress-fill {
+    position: absolute; inset: 0 auto 0 0;
+    background: var(--proj-color, var(--accent));
+    transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    border-radius: 999px;
+  }
+  .progress-label {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.05em; color: var(--ink-muted);
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .proj-head-right {
+    display: flex; flex-direction: column; align-items: flex-end;
+    gap: 6px; flex-shrink: 0;
+  }
+  .pill {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 999px;
+    white-space: nowrap; font-weight: 500;
+  }
+  .pill.upcoming { background: var(--paper-deep); color: var(--ink-soft); }
+  .pill.urgent { background: var(--warning-soft); color: var(--warning); }
+  .pill.critical { background: var(--danger-soft); color: var(--danger); }
+  .pill.done { background: var(--success-soft); color: var(--success); }
+  .pill.none { background: transparent; color: var(--ink-faint); border: 0.5px solid var(--rule); }
+  .next-date { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); letter-spacing: 0.02em; }
+  .chevron {
+    font-size: 10px; color: var(--ink-faint);
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+    display: inline-block;
+  }
+  .proj.collapsed .chevron { transform: rotate(-90deg); }
+
+  .proj-body {
+    margin-top: 2rem;
+    animation: fadeUp 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .body-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: 1.75rem 0 0.75rem; padding-bottom: 0.5rem;
+    border-bottom: 0.5px solid var(--rule);
+  }
+  .body-head:first-child { margin-top: 0; }
+  .body-head h4 {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-muted); margin: 0; font-weight: 500;
+  }
+
+  .deadline-row {
+    display: grid; grid-template-columns: 80px 1fr auto auto;
+    gap: 12px; align-items: center; padding: 10px 0;
+    border-bottom: 0.5px solid var(--rule);
+    transition: background 0.2s, padding 0.2s, margin 0.2s;
+  }
+  .deadline-row:last-child { border-bottom: none; }
+  .deadline-row:hover {
+    background: var(--accent-tint);
+    margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 4px;
+  }
+  .deadline-date {
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.03em; color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .deadline-label { font-size: 14px; color: var(--ink); line-height: 1.4; }
+  .deadline-days {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.03em; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .deadline-days.past { color: var(--success); }
+  .deadline-days.soon { color: var(--danger); font-weight: 500; }
+  .deadline-days.near { color: var(--warning); }
+  .deadline-days.far { color: var(--ink-faint); }
+
+  .task {
+    display: grid; grid-template-columns: auto 1fr auto;
+    gap: 12px; align-items: start; padding: 8px 0;
+    transition: background 0.2s, padding 0.2s, margin 0.2s;
+  }
+  .task:hover {
+    background: var(--accent-tint);
+    margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 4px;
+  }
+  .task input[type="checkbox"] {
+    appearance: none; -webkit-appearance: none;
+    width: 16px; height: 16px; margin: 4px 0 0;
+    border: 1px solid var(--rule-strong); border-radius: 3px;
+    cursor: pointer; position: relative; background: var(--paper);
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .task input[type="checkbox"]:hover { border-color: var(--accent); }
+  .task input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+  .task input[type="checkbox"]:checked::after {
+    content: ''; position: absolute;
+    left: 4px; top: 1px; width: 5px; height: 9px;
+    border: solid var(--paper); border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  .task-label {
+    cursor: pointer; display: flex; justify-content: space-between;
+    align-items: baseline; gap: 10px;
+    font-size: 14px; line-height: 1.5; color: var(--ink);
+  }
+  .task.done .task-text {
+    text-decoration: line-through; color: var(--ink-faint);
+    text-decoration-thickness: 0.5px;
+  }
+  .task-text { word-break: break-word; }
+  .task-due {
+    font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint);
+    font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: 0.02em;
+  }
+  .task-due.urgent { color: var(--danger); font-weight: 500; }
+  .task-due.warn { color: var(--warning); }
+  .row-actions { opacity: 0; transition: opacity 0.2s; display: flex; align-items: center; }
+  .task:hover .row-actions, .deadline-row:hover .row-actions { opacity: 1; }
+
+  .inline-add {
+    display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+    padding: 10px 12px; background: var(--paper); border-radius: 4px;
+    border: 0.5px dashed var(--rule-strong);
+    transition: border-color 0.2s, border-style 0.2s;
+  }
+  .inline-add:focus-within { border-color: var(--accent); border-style: solid; }
+  .inline-add input[type="text"], .inline-add input[type="date"] {
+    background: transparent; border: none; padding: 4px 8px;
+    font-size: 13px; color: var(--ink); outline: none; font-family: inherit;
+  }
+  .inline-add input[type="text"] { flex: 1; min-width: 160px; }
+  .inline-add input[type="date"] {
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--ink-muted); max-width: 150px;
+  }
+  .inline-add input::placeholder { color: var(--ink-faint); }
+  .inline-add button {
+    padding: 4px 14px; font-size: 12px;
+    background: var(--ink); color: var(--paper);
+  }
+  .inline-add button:hover { background: var(--accent); }
+
+  .body-footer {
+    margin-top: 2rem; padding-top: 1rem;
+    border-top: 0.5px solid var(--rule); text-align: right;
+  }
+  .empty-inline {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 13px; color: var(--ink-faint); padding: 8px 0;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 5rem 2rem;
+    max-width: 40em; margin: 0 auto;
+  }
+  .empty-state h3 {
+    font-family: var(--font-display); font-size: 2rem;
+    font-weight: 300; font-style: italic;
+    color: var(--ink); margin: 0 0 1rem; letter-spacing: -0.015em;
+  }
+  .empty-state p { color: var(--ink-muted); font-size: 15px; margin: 0 0 2rem; line-height: 1.6; }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(26, 23, 21, 0.5);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100; padding: 1rem;
+    animation: fadeIn 0.25s ease-out;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal {
+    background: var(--paper); border-radius: 8px;
+    padding: 2rem 2rem 1.5rem;
+    max-width: 480px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: var(--shadow-lift);
+    animation: modalIn 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    border: 0.5px solid var(--rule-strong);
+  }
+  .modal h3 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 1.75rem; margin: 0 0 1.5rem; letter-spacing: -0.015em;
+  }
+  .modal h3 em { font-style: italic; color: var(--accent); }
+  .field { margin-bottom: 1.25rem; }
+  .field label {
+    display: block; font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--ink-muted); margin-bottom: 8px; font-weight: 500;
+  }
+  .modal input[type="text"] {
+    width: 100%; padding: 10px 14px;
+    border: 0.5px solid var(--rule-strong); border-radius: 4px;
+    background: var(--paper-warm); color: var(--ink);
+    font-size: 15px; transition: border-color 0.2s, background 0.2s;
+  }
+  .modal input[type="text"]:focus {
+    outline: none; border-color: var(--accent); background: var(--paper);
+  }
+  .color-picker { display: flex; gap: 10px; flex-wrap: wrap; }
+  .color-swatch {
+    width: 32px; height: 32px; border-radius: 50%;
+    cursor: pointer; border: 2px solid transparent;
+    transition: all 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); position: relative;
+  }
+  .color-swatch:hover { transform: scale(1.1); }
+  .color-swatch.selected { border-color: var(--ink); transform: scale(1.1); }
+  .color-swatch.selected::after {
+    content: ''; position: absolute; inset: -5px;
+    border-radius: 50%; border: 0.5px solid var(--ink-faint);
+  }
+  .modal-actions {
+    display: flex; justify-content: flex-end; gap: 8px;
+    margin-top: 2rem; padding-top: 1rem; border-top: 0.5px solid var(--rule);
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: var(--paper);
+    padding: 12px 20px; border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow-lift);
+    z-index: 200; max-width: 90vw;
+    animation: toastIn 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .toast.error { background: var(--danger); }
+  .toast.success { background: var(--success); }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+
+  footer {
+    margin-top: 6rem; padding-top: 2rem;
+    border-top: 0.5px solid var(--rule);
+    font-family: var(--font-display); font-style: italic;
+    font-size: 14px; color: var(--ink-muted);
+    text-align: center; line-height: 1.7;
+  }
+  footer .ornament { color: var(--accent); margin: 0 8px; letter-spacing: 0.2em; }
+
+  .hidden { display: none !important; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+
+  @media (max-width: 640px) {
+    .masthead { align-items: flex-start; }
+    .masthead-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+    .proj { padding: 1.25rem 1.25rem 1rem; }
+    .proj-head { grid-template-columns: 1fr; }
+    .proj-head-right {
+      flex-direction: row; align-items: center;
+      justify-content: space-between; width: 100%; margin-top: 8px;
+    }
+    .deadline-row { grid-template-columns: 60px 1fr auto; }
+    .deadline-row .row-actions { grid-column: 1 / -1; justify-self: end; opacity: 1; }
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--rule-strong); border-radius: 5px;
+    border: 2px solid var(--paper);
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-faint); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="masthead stagger">
+    <div>
+      <h1 class="masthead-title">Business Analytics<em> Q2</em>.</h1>
+      <p class="masthead-meta" id="today-label">— a quiet companion</p>
+    </div>
+    <div class="masthead-actions">
+      <button id="add-project-btn" class="primary">+ Project</button>
+      <button id="import-btn" title="Load a .json file">Import</button>
+      <button id="export-btn" title="Download your data">Export</button>
+      <button id="reset-btn" class="danger" title="Clear everything">Reset</button>
+      <input type="file" id="import-file" accept="application/json,.json" class="hidden" />
+    </div>
+  </header>
+
+  <p class="lead" id="lead"></p>
+
+  <div class="section-head">
+    <h2>Timeline</h2>
+    <span class="section-counter" id="timeline-counter"></span>
+  </div>
+  <div class="timeline-stage" id="timeline-wrap">
+    <svg id="timeline" viewBox="0 0 660 220" role="img"><title>Project timeline</title></svg>
+  </div>
+
+  <div class="section-head">
+    <h2><em>Projects</em></h2>
+    <span class="section-counter" id="projects-counter"></span>
+  </div>
+  <div id="projects"></div>
+</div>
+
+<footer>
+  GALIZIA Matteo
+  <span class="ornament">·</span>
+  SIMOENS Mathias
+</footer>
+
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'deadlines:data';
+  const COLORS = [
+    { name: 'Rust',    value: '#B8491E' },
+    { name: 'Ochre',   value: '#BA7517' },
+    { name: 'Olive',   value: '#4A6B3A' },
+    { name: 'Teal',    value: '#1D9E75' },
+    { name: 'Indigo',  value: '#3F51A3' },
+    { name: 'Mauve',   value: '#7F5A8A' },
+    { name: 'Rose',    value: '#B85568' },
+    { name: 'Slate',   value: '#54606B' }
+  ];
+
+  let data = { projects: [], ui: { collapsed: {} } };
+
+  function todayMidnight() { const t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+
+  // Storage
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) data = sanitize(JSON.parse(raw));
+    } catch (e) {
+      console.error('Load failed', e);
+      data = { projects: [], ui: { collapsed: {} } };
+    }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    catch (e) { console.error('Save failed', e); }
+  }
+  function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+
+  /**
+   * Accepts any object-shape and returns a guaranteed-valid data structure.
+   * Missing fields get defaults; bad types dropped. This is what makes
+   * Import bullet-proof against messy JSON from friends.
+   */
+  function sanitize(raw) {
+    const safe = { projects: [], ui: { collapsed: {} } };
+    if (!raw || typeof raw !== 'object') return safe;
+
+    if (Array.isArray(raw.projects)) {
+      safe.projects = raw.projects
+        .filter(p => p && typeof p === 'object')
+        .map(p => {
+          const color = typeof p.color === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(p.color)
+            ? p.color : COLORS[0].value;
+          return {
+            id: typeof p.id === 'string' && p.id ? p.id : uid(),
+            title: typeof p.title === 'string' ? p.title : 'Untitled',
+            subtitle: typeof p.subtitle === 'string' ? p.subtitle : '',
+            color,
+            deadlines: Array.isArray(p.deadlines)
+              ? p.deadlines
+                  .filter(d => d && typeof d === 'object' && typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d.date))
+                  .map(d => ({
+                    label: typeof d.label === 'string' ? d.label : 'Deadline',
+                    date: d.date.slice(0, 10)
+                  }))
+              : [],
+            tasks: Array.isArray(p.tasks)
+              ? p.tasks
+                  .filter(t => t && typeof t === 'object' && typeof t.text === 'string')
+                  .map(t => ({
+                    text: t.text,
+                    due: typeof t.due === 'string' && /^\d{4}-\d{2}-\d{2}/.test(t.due) ? t.due.slice(0, 10) : null,
+                    done: !!t.done
+                  }))
+              : []
+          };
+        });
+    }
+    if (raw.ui && typeof raw.ui === 'object' && raw.ui.collapsed && typeof raw.ui.collapsed === 'object') {
+      const ids = new Set(safe.projects.map(p => p.id));
+      Object.keys(raw.ui.collapsed).forEach(k => {
+        if (ids.has(k)) safe.ui.collapsed[k] = !!raw.ui.collapsed[k];
+      });
+    }
+    return safe;
+  }
+
+  // Helpers
+  function daysUntil(s) {
+    if (!s) return null;
+    const d = new Date(s + 'T00:00:00');
+    if (isNaN(d.getTime())) return null;
+    return Math.round((d - todayMidnight()) / 86400000);
+  }
+  function fmtDate(s) {
+    if (!s) return '';
+    const d = new Date(s + 'T00:00:00');
+    if (isNaN(d.getTime())) return '';
+    const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return d.getDate() + ' ' + m[d.getMonth()];
+  }
+  function fmtDateLong(d) {
+    const w = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const m = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    return w[d.getDay()] + ', ' + d.getDate() + ' ' + m[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function urgencyLabel(n) {
+    if (n === null) return '';
+    if (n < 0) return 'Past';
+    if (n === 0) return 'Today';
+    if (n === 1) return 'Tomorrow';
+    if (n < 14) return n + ' days';
+    if (n < 60) { const w = Math.round(n / 7); return w + ' week' + (w === 1 ? '' : 's'); }
+    return Math.round(n / 30) + ' months';
+  }
+  function urgencyPillClass(n) {
+    if (n === null) return 'none';
+    if (n < 0) return 'done';
+    if (n <= 7) return 'critical';
+    if (n <= 21) return 'urgent';
+    return 'upcoming';
+  }
+  function urgencyTextClass(n) {
+    if (n === null) return 'far';
+    if (n < 0) return 'past';
+    if (n <= 7) return 'soon';
+    if (n <= 21) return 'near';
+    return 'far';
+  }
+  function taskDueClass(n) {
+    if (n === null || n < 0) return '';
+    if (n <= 3) return 'urgent';
+    if (n <= 10) return 'warn';
+    return '';
+  }
+  function esc(str) {
+    if (str == null) return '';
+    return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // Toasts
+  function toast(msg, type) {
+    const root = document.getElementById('toast-root');
+    const t = document.createElement('div');
+    t.className = 'toast' + (type ? ' ' + type : '');
+    t.textContent = msg;
+    root.appendChild(t);
+    setTimeout(() => {
+      t.style.transition = 'opacity 0.3s, transform 0.3s';
+      t.style.opacity = '0';
+      t.style.transform = 'translateX(-50%) translateY(10px)';
+      setTimeout(() => t.remove(), 350);
+    }, 2400);
+  }
+
+  // RENDER: LEAD
+  function renderLead() {
+    const lead = document.getElementById('lead');
+    const allFuture = [];
+    data.projects.forEach(p => {
+      (p.deadlines || []).forEach(dl => {
+        const d = daysUntil(dl.date);
+        if (d !== null && d >= 0) allFuture.push({ ...dl, days: d, project: p });
+      });
+    });
+    allFuture.sort((a, b) => a.days - b.days);
+
+    let totalTasks = 0, doneTasks = 0;
+    data.projects.forEach(p => { (p.tasks || []).forEach(t => { totalTasks++; if (t.done) doneTasks++; }); });
+
+    if (data.projects.length === 0) {
+      lead.innerHTML = '<span class="highlight">Add a project to start.</span>';
+      return;
+    }
+
+    const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+    const projCount = data.projects.length;
+
+    let sentence = 'You\'re tracking <span class="figure">' + projCount + '</span> project' + (projCount === 1 ? '' : 's') + ', ';
+    if (totalTasks > 0) {
+      sentence += '<span class="figure">' + doneTasks + ' / ' + totalTasks + '</span> tasks done';
+      if (pct >= 50) sentence += ' — <span class="highlight">more than halfway</span>';
+      sentence += '. ';
+    } else {
+      sentence += 'no tasks added yet. ';
+    }
+    if (allFuture.length > 0) {
+      const next = allFuture[0];
+      if (next.days === 0) sentence += '<span class="highlight">Today</span>: ' + esc(next.label) + '.';
+      else if (next.days === 1) sentence += 'Tomorrow: <span class="highlight">' + esc(next.label) + '</span>.';
+      else if (next.days <= 7) sentence += 'Next up in <span class="figure">' + next.days + ' days</span> — <span class="highlight">' + esc(next.label) + '</span>.';
+      else sentence += 'Next deadline in <span class="figure">' + urgencyLabel(next.days) + '</span>.';
+    }
+    lead.innerHTML = sentence;
+  }
+
+  // RENDER: TIMELINE
+  function renderTimeline() {
+    const wrap = document.getElementById('timeline-wrap');
+    const counter = document.getElementById('timeline-counter');
+
+    const events = [];
+    data.projects.forEach(p => {
+      (p.deadlines || []).forEach(dl => {
+        if (dl.date) events.push({ date: dl.date, label: dl.label, color: p.color, project: p.title });
+      });
+    });
+    counter.textContent = events.length === 0 ? '' : events.length + ' milestone' + (events.length === 1 ? '' : 's');
+
+    if (events.length === 0) {
+      wrap.innerHTML = '<div class="timeline-empty">Nothing plotted yet.</div>';
+      return;
+    }
+    if (!document.getElementById('timeline')) {
+      wrap.innerHTML = '<svg id="timeline" viewBox="0 0 660 220" role="img"><title>Project timeline</title></svg>';
+    }
+    const svg = document.getElementById('timeline');
+    events.sort((a, b) => a.date.localeCompare(b.date));
+
+    const today = todayMidnight();
+    const dates = events.map(e => new Date(e.date + 'T00:00:00'));
+    const earliest = new Date(Math.min(today.getTime(), ...dates.map(d => d.getTime())));
+    const latest = new Date(Math.max(today.getTime(), ...dates.map(d => d.getTime())));
+    earliest.setDate(earliest.getDate() - 4);
+    latest.setDate(latest.getDate() + 4);
+
+    const W = 660, marginL = 24, marginR = 24, axisY = 150;
+    const totalDays = (latest - earliest) / 86400000;
+    function x(date) {
+      const d = (date - earliest) / 86400000;
+      return marginL + (d / totalDays) * (W - marginL - marginR);
+    }
+
+    let content = '';
+
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const startMonth = new Date(earliest.getFullYear(), earliest.getMonth(), 1);
+    const endMonth = new Date(latest.getFullYear(), latest.getMonth(), 1);
+    let cursor = new Date(startMonth);
+    while (cursor <= endMonth) {
+      const monthStart = new Date(Math.max(earliest.getTime(), cursor.getTime()));
+      const nextMonth = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
+      const monthEnd = new Date(Math.min(latest.getTime(), nextMonth.getTime() - 86400000));
+      const mx = (x(monthStart) + x(monthEnd)) / 2;
+      content += '<text x="' + mx + '" y="' + (axisY + 32) + '" text-anchor="middle" style="font-family: var(--font-display); font-size: 14px; font-style: italic; font-weight: 300; fill: var(--ink-muted);">' + months[cursor.getMonth()] + '</text>';
+      if (cursor > startMonth) {
+        const gx = x(cursor);
+        content += '<line x1="' + gx + '" y1="20" x2="' + gx + '" y2="' + axisY + '" stroke="var(--rule)" stroke-width="0.5" stroke-dasharray="1,4" />';
+      }
+      cursor = nextMonth;
+    }
+
+    content += '<line x1="' + marginL + '" y1="' + axisY + '" x2="' + (W - marginR) + '" y2="' + axisY + '" stroke="var(--rule-strong)" stroke-width="0.5" />';
+
+    const todayX = x(today);
+    content += '<line x1="' + todayX + '" y1="16" x2="' + todayX + '" y2="' + axisY + '" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2,3" stroke-opacity="0.6" />';
+    content += '<circle cx="' + todayX + '" cy="' + axisY + '" r="3" fill="var(--accent)" />';
+    content += '<text x="' + todayX + '" y="11" text-anchor="middle" style="font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; fill: var(--accent); font-weight: 500;">Today</text>';
+
+    const lanes = [];
+    events.forEach(ev => {
+      const ex = x(new Date(ev.date + 'T00:00:00'));
+      let lane = 0;
+      while (lanes[lane] !== undefined && ex - lanes[lane] < 108) lane++;
+      lanes[lane] = ex;
+      ev.lane = lane;
+    });
+
+    events.forEach(ev => {
+      const ex = x(new Date(ev.date + 'T00:00:00'));
+      const laneY = axisY - 26 - ev.lane * 30;
+      content += '<line x1="' + ex + '" y1="' + (axisY - 4) + '" x2="' + ex + '" y2="' + (laneY + 7) + '" stroke="' + ev.color + '" stroke-width="0.5" stroke-opacity="0.5" />';
+      content += '<circle cx="' + ex + '" cy="' + axisY + '" r="3.5" fill="' + ev.color + '" />';
+      content += '<circle cx="' + ex + '" cy="' + axisY + '" r="1.5" fill="var(--paper-warm)" />';
+      const short = ev.label.length > 22 ? ev.label.slice(0, 20) + '…' : ev.label;
+      const labelText = fmtDate(ev.date) + ' · ' + short;
+      const textW = Math.max(80, labelText.length * 5.6);
+      content += '<rect x="' + (ex - textW/2) + '" y="' + (laneY - 9) + '" width="' + textW + '" height="18" rx="9" fill="var(--paper)" stroke="' + ev.color + '" stroke-width="0.5" />';
+      content += '<text x="' + ex + '" y="' + (laneY + 4) + '" text-anchor="middle" style="font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.02em;" fill="' + ev.color + '">' + esc(labelText) + '</text>';
+    });
+
+    const maxLane = lanes.length - 1;
+    const topY = Math.min(0, axisY - 26 - maxLane * 30 - 15);
+    const vbH = axisY + 50;
+    svg.setAttribute('viewBox', '0 ' + topY + ' ' + W + ' ' + (vbH - topY));
+    svg.innerHTML = '<title>Project timeline</title>' + content;
+  }
+
+  // RENDER: PROJECTS
+  function renderProjects() {
+    const root = document.getElementById('projects');
+    const counter = document.getElementById('projects-counter');
+    counter.textContent = data.projects.length === 0 ? '' : data.projects.length + ' active';
+
+    if (data.projects.length === 0) {
+      root.innerHTML = '<div class="empty-state">' +
+        '<h3>No projects ? Your life sucks.</h3>' +
+        '<p>Begin by adding your first project. Or if you have a JSON from a friend, use <em>Import</em> above.</p>' +
+        '<button class="primary" id="empty-add-btn">+ New project</button>' +
+        '</div>';
+      const emptyBtn = document.getElementById('empty-add-btn');
+      if (emptyBtn) emptyBtn.addEventListener('click', () => openProjectModal());
+      return;
+    }
+    root.innerHTML = data.projects.map(p => renderProjectCard(p)).join('');
+    wireProjectEvents();
+  }
+
+  function renderProjectCard(p) {
+    const tasks = p.tasks || [];
+    const deadlines = p.deadlines || [];
+    const done = tasks.filter(t => t.done).length;
+    const pct = tasks.length > 0 ? Math.round((done / tasks.length) * 100) : 0;
+    const soonest = deadlines
+      .map(dl => daysUntil(dl.date))
+      .filter(d => d !== null && d >= 0)
+      .sort((a, b) => a - b)[0];
+    const pillDays = soonest !== undefined ? soonest : null;
+    const pillClass = urgencyPillClass(pillDays);
+    const nextDl = deadlines
+      .map(dl => ({ ...dl, days: daysUntil(dl.date) }))
+      .filter(dl => dl.days !== null && dl.days >= 0)
+      .sort((a, b) => a.days - b.days)[0];
+    const collapsed = data.ui.collapsed[p.id];
+
+    let html = '<article class="proj' + (collapsed ? ' collapsed' : '') + '" data-proj-id="' + esc(p.id) + '" style="--proj-color: ' + esc(p.color) + ';">';
+
+    html += '<header class="proj-head" data-action="toggle">';
+    html += '<div class="proj-head-main">';
+    html += '<div class="proj-title-row"><span class="proj-dot"></span><h3 class="proj-title">' + esc(p.title) + '</h3></div>';
+    if (p.subtitle) html += '<span class="proj-subtitle">' + esc(p.subtitle) + '</span>';
+    if (tasks.length > 0) {
+      html += '<div class="proj-progress">';
+      html += '<div class="progress-bar"><div class="progress-fill" style="width: ' + pct + '%;"></div></div>';
+      html += '<span class="progress-label">' + done + '/' + tasks.length + ' · ' + pct + '%</span>';
+      html += '</div>';
+    }
+    html += '</div>';
+
+    html += '<div class="proj-head-right">';
+    html += '<span class="pill ' + pillClass + '">' + (pillDays !== null ? urgencyLabel(pillDays) : 'No dates') + '</span>';
+    if (nextDl) html += '<span class="next-date">' + fmtDate(nextDl.date) + '</span>';
+    html += '<span class="chevron">▾</span>';
+    html += '</div>';
+    html += '</header>';
+
+    html += '<div class="proj-body">';
+
+    html += '<div class="body-head"><h4>Deliverables</h4>';
+    html += '<button class="ghost" data-action="edit-project">Edit project</button></div>';
+    if (deadlines.length === 0) {
+      html += '<p class="empty-inline">No deadlines yet.</p>';
+    } else {
+      deadlines.forEach((dl, i) => {
+        const d = daysUntil(dl.date);
+        const urg = d !== null ? urgencyLabel(d) : '';
+        const urgCls = urgencyTextClass(d);
+        html += '<div class="deadline-row">';
+        html += '<span class="deadline-date">' + fmtDate(dl.date) + '</span>';
+        html += '<span class="deadline-label">' + esc(dl.label) + '</span>';
+        html += '<span class="deadline-days ' + urgCls + '">' + urg + '</span>';
+        html += '<span class="row-actions"><button class="icon" data-action="delete-deadline" data-index="' + i + '" aria-label="Remove">×</button></span>';
+        html += '</div>';
+      });
+    }
+    html += '<div class="inline-add">';
+    html += '<input type="text" placeholder="New deliverable…" data-field="deadline-label" maxlength="200" />';
+    html += '<input type="date" data-field="deadline-date" />';
+    html += '<button data-action="add-deadline">Add</button>';
+    html += '</div>';
+
+    html += '<div class="body-head"><h4>Checklist</h4>';
+    if (tasks.length > 0) html += '<span style="font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); letter-spacing: 0.05em;">' + done + ' of ' + tasks.length + '</span>';
+    html += '</div>';
+    if (tasks.length === 0) {
+      html += '<p class="empty-inline">No tasks yet.</p>';
+    } else {
+      tasks.forEach((t, i) => {
+        const d = t.due ? daysUntil(t.due) : null;
+        const dueCls = taskDueClass(d);
+        html += '<div class="task' + (t.done ? ' done' : '') + '">';
+        html += '<input type="checkbox" data-action="toggle-task" data-index="' + i + '"' + (t.done ? ' checked' : '') + ' id="task-' + esc(p.id) + '-' + i + '" />';
+        html += '<label class="task-label" for="task-' + esc(p.id) + '-' + i + '">';
+        html += '<span class="task-text">' + esc(t.text) + '</span>';
+        if (t.due) html += '<span class="task-due ' + dueCls + '">' + fmtDate(t.due) + (d !== null ? ' · ' + urgencyLabel(d) : '') + '</span>';
+        html += '</label>';
+        html += '<span class="row-actions"><button class="icon" data-action="delete-task" data-index="' + i + '" aria-label="Remove">×</button></span>';
+        html += '</div>';
+      });
+    }
+    html += '<div class="inline-add">';
+    html += '<input type="text" placeholder="New task…" data-field="task-text" maxlength="300" />';
+    html += '<input type="date" data-field="task-due" title="Optional due date" />';
+    html += '<button data-action="add-task">Add</button>';
+    html += '</div>';
+
+    html += '<div class="body-footer">';
+    html += '<button class="ghost danger" data-action="delete-project">Remove this project</button>';
+    html += '</div>';
+
+    html += '</div></article>';
+    return html;
+  }
+
+  function wireProjectEvents() {
+    document.querySelectorAll('.proj').forEach(card => {
+      const projId = card.dataset.projId;
+      card.querySelector('.proj-head').addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        data.ui.collapsed[projId] = !data.ui.collapsed[projId];
+        save();
+        card.classList.toggle('collapsed', data.ui.collapsed[projId]);
+      });
+
+      card.querySelectorAll('[data-action]').forEach(el => {
+        const action = el.dataset.action;
+        if (action === 'toggle') return;
+        if (action === 'toggle-task') {
+          el.addEventListener('change', (e) => {
+            const idx = parseInt(el.dataset.index, 10);
+            const proj = data.projects.find(p => p.id === projId);
+            if (!proj) return;
+            proj.tasks[idx].done = e.target.checked;
+            save();
+            el.closest('.task').classList.toggle('done', e.target.checked);
+            updateProjectStats(projId);
+            renderLead();
+          });
+        }
+        if (action === 'delete-task') {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = parseInt(el.dataset.index, 10);
+            const proj = data.projects.find(p => p.id === projId);
+            if (!proj) return;
+            proj.tasks.splice(idx, 1);
+            save(); renderAll();
+          });
+        }
+        if (action === 'delete-deadline') {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = parseInt(el.dataset.index, 10);
+            const proj = data.projects.find(p => p.id === projId);
+            if (!proj) return;
+            proj.deadlines.splice(idx, 1);
+            save(); renderAll();
+          });
+        }
+        if (action === 'add-task') el.addEventListener('click', () => addTask(card, projId));
+        if (action === 'add-deadline') el.addEventListener('click', () => addDeadline(card, projId));
+        if (action === 'edit-project') el.addEventListener('click', (e) => { e.stopPropagation(); openProjectModal(projId); });
+        if (action === 'delete-project') {
+          el.addEventListener('click', () => {
+            const proj = data.projects.find(p => p.id === projId);
+            if (!proj) return;
+            if (!confirm('Remove "' + proj.title + '" and all its tasks?')) return;
+            data.projects = data.projects.filter(p => p.id !== projId);
+            delete data.ui.collapsed[projId];
+            save(); renderAll();
+            toast('Project removed');
+          });
+        }
+      });
+
+      card.querySelectorAll('.inline-add').forEach(row => {
+        row.querySelectorAll('input').forEach(input => {
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              const btn = row.querySelector('button[data-action^="add-"]');
+              if (btn) btn.click();
+            }
+          });
+        });
+      });
+    });
+  }
+
+  function addTask(card, projId) {
+    const textInput = card.querySelector('[data-field="task-text"]');
+    const dueInput = card.querySelector('[data-field="task-due"]');
+    const text = textInput.value.trim();
+    if (!text) { textInput.focus(); return; }
+    const proj = data.projects.find(p => p.id === projId);
+    if (!proj) return;
+    if (!proj.tasks) proj.tasks = [];
+    proj.tasks.push({ text, due: dueInput.value || null, done: false });
+    save(); renderAll();
+  }
+  function addDeadline(card, projId) {
+    const labelInput = card.querySelector('[data-field="deadline-label"]');
+    const dateInput = card.querySelector('[data-field="deadline-date"]');
+    const label = labelInput.value.trim();
+    const date = dateInput.value;
+    if (!label) { labelInput.focus(); return; }
+    if (!date) { dateInput.focus(); return; }
+    const proj = data.projects.find(p => p.id === projId);
+    if (!proj) return;
+    if (!proj.deadlines) proj.deadlines = [];
+    proj.deadlines.push({ label, date });
+    proj.deadlines.sort((a, b) => a.date.localeCompare(b.date));
+    save(); renderAll();
+  }
+  function updateProjectStats(projId) {
+    const proj = data.projects.find(p => p.id === projId);
+    if (!proj) return;
+    const tasks = proj.tasks || [];
+    const done = tasks.filter(t => t.done).length;
+    const pct = tasks.length > 0 ? Math.round((done / tasks.length) * 100) : 0;
+    const card = document.querySelector('.proj[data-proj-id="' + CSS.escape(projId) + '"]');
+    if (!card) return;
+    const fill = card.querySelector('.progress-fill');
+    const stats = card.querySelector('.progress-label');
+    if (fill) fill.style.width = pct + '%';
+    if (stats) stats.textContent = done + '/' + tasks.length + ' · ' + pct + '%';
+  }
+
+  // MODAL
+  function openProjectModal(editId) {
+    const isEdit = !!editId;
+    const existing = isEdit ? data.projects.find(p => p.id === editId) : null;
+    const root = document.getElementById('modal-root');
+    const currentColor = existing ? existing.color : COLORS[0].value;
+
+    let html = '<div class="modal-backdrop" id="modal-backdrop">';
+    html += '<div class="modal" role="dialog" aria-modal="true">';
+    html += '<h3>' + (isEdit ? 'Edit <em>project</em>' : 'A new <em>project</em>') + '</h3>';
+    html += '<div class="field"><label>Title</label>';
+    html += '<input type="text" id="m-title" value="' + esc(existing ? existing.title : '') + '" placeholder="Master\'s thesis" maxlength="150" /></div>';
+    html += '<div class="field"><label>Subtitle (optional)</label>';
+    html += '<input type="text" id="m-subtitle" value="' + esc(existing ? (existing.subtitle || '') : '') + '" placeholder="Course, supervisor, or anything" maxlength="150" /></div>';
+    html += '<div class="field"><label>Colour</label><div class="color-picker" id="m-colors">';
+    COLORS.forEach(c => {
+      html += '<div class="color-swatch' + (c.value === currentColor ? ' selected' : '') + '" data-color="' + c.value + '" style="background: ' + c.value + ';" title="' + c.name + '" role="button" tabindex="0"></div>';
+    });
+    html += '</div></div>';
+    html += '<div class="modal-actions">';
+    html += '<button data-action="cancel">Cancel</button>';
+    html += '<button class="primary" data-action="save">' + (isEdit ? 'Save changes' : 'Create project') + '</button>';
+    html += '</div>';
+    html += '</div></div>';
+    root.innerHTML = html;
+
+    let selectedColor = currentColor;
+    document.querySelectorAll('#m-colors .color-swatch').forEach(s => {
+      s.addEventListener('click', () => {
+        document.querySelectorAll('#m-colors .color-swatch').forEach(x => x.classList.remove('selected'));
+        s.classList.add('selected');
+        selectedColor = s.dataset.color;
+      });
+      s.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.click(); }
+      });
+    });
+
+    setTimeout(() => document.getElementById('m-title').focus(), 50);
+
+    function closeModal() { root.innerHTML = ''; document.removeEventListener('keydown', onKey); }
+    function onKey(e) {
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); doSave(); }
+    }
+    document.addEventListener('keydown', onKey);
+    document.querySelector('[data-action="cancel"]').addEventListener('click', closeModal);
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    function doSave() {
+      const title = document.getElementById('m-title').value.trim();
+      const subtitle = document.getElementById('m-subtitle').value.trim();
+      if (!title) { document.getElementById('m-title').focus(); return; }
+      if (isEdit) {
+        existing.title = title; existing.subtitle = subtitle; existing.color = selectedColor;
+        toast('Project updated');
+      } else {
+        data.projects.push({ id: uid(), title, subtitle, color: selectedColor, deadlines: [], tasks: [] });
+        toast('Project created', 'success');
+      }
+      save(); closeModal(); renderAll();
+    }
+    document.querySelector('[data-action="save"]').addEventListener('click', doSave);
+  }
+
+  // IMPORT / EXPORT
+  function exportData() {
+    try {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'deadlines-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 100);
+      toast('Exported', 'success');
+    } catch (e) { toast('Export failed: ' + e.message, 'error'); }
+  }
+
+  function importData(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const text = e.target.result;
+        if (typeof text !== 'string') throw new Error('Could not read file as text');
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== 'object') throw new Error('File is not a JSON object');
+        if (!Array.isArray(parsed.projects)) throw new Error('Missing "projects" array');
+
+        const clean = sanitize(parsed);
+        const projCount = clean.projects.length;
+        const taskCount = clean.projects.reduce((s, p) => s + (p.tasks || []).length, 0);
+
+        if (projCount === 0) {
+          if (!confirm('The file parsed, but contains no valid projects. Continue and replace your data anyway?')) return;
+        } else {
+          const msg = 'Import ' + projCount + ' project' + (projCount === 1 ? '' : 's') +
+                      ' (' + taskCount + ' task' + (taskCount === 1 ? '' : 's') + ')?\n\n' +
+                      'This will REPLACE your current data.';
+          if (!confirm(msg)) return;
+        }
+        data = clean;
+        save(); renderAll();
+        toast('Imported ' + projCount + ' project' + (projCount === 1 ? '' : 's'), 'success');
+      } catch (err) {
+        console.error('Import failed', err);
+        toast('Could not import: ' + err.message, 'error');
+      }
+    };
+    reader.onerror = () => toast('Could not read the file', 'error');
+    reader.readAsText(file);
+  }
+
+  function renderAll() { renderLead(); renderTimeline(); renderProjects(); }
+
+  function init() {
+    load();
+    document.getElementById('today-label').textContent = fmtDateLong(new Date()).toUpperCase();
+    document.getElementById('add-project-btn').addEventListener('click', () => openProjectModal());
+    document.getElementById('export-btn').addEventListener('click', exportData);
+    document.getElementById('import-btn').addEventListener('click', () => document.getElementById('import-file').click());
+    document.getElementById('import-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) importData(file);
+      e.target.value = '';
+    });
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      if (!data.projects.length) { toast('Nothing to reset'); return; }
+      if (!confirm('Delete ALL projects and tasks? This cannot be undone.')) return;
+      data = { projects: [], ui: { collapsed: {} } };
+      save(); renderAll();
+      toast('All cleared', 'success');
+    });
+    renderAll();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+</body>
+</html>
